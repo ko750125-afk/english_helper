@@ -339,10 +339,12 @@
         <span class="example-ko">${item.example.korean}</span>
       `;
       exampleBtn.addEventListener('click', () => {
-        speakText(item.example.word, {
+        const w = item.example.word.toLowerCase();
+        playAudioFile(`./audio/words/${encodeURIComponent(w)}.mp3?v=9`, {
           triggerEl: exampleBtn,
           cardEl: card,
-          label: item.example.word
+          label: item.example.word,
+          fallbackText: item.example.word
         });
       });
 
@@ -356,10 +358,12 @@
         extraBtn.textContent = word;
         extraBtn.setAttribute('aria-label', `${word} 발음 듣기`);
         extraBtn.addEventListener('click', () => {
-          speakText(word, {
+          const w = word.toLowerCase();
+          playAudioFile(`./audio/words/${encodeURIComponent(w)}.mp3?v=9`, {
             triggerEl: extraBtn,
             cardEl: card,
-            label: word
+            label: word,
+            fallbackText: word
           });
         });
         extraRow.appendChild(extraBtn);
