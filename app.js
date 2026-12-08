@@ -15,6 +15,7 @@
     voices: [],
     recentWords: [],
     activeUtterance: null,
+    activeAudio: null,
     playingResetTimer: null,
     toastTimer: null
   };
@@ -118,6 +119,72 @@
     }
   }
 
+  function stopAllAudio() {
+    if (state.activeAudio) {
+      try {
+        state.activeAudio.pause();
+        state.activeAudio.currentTime = 0;
+      } catch {
+        // 무시
+      }
+      state.activeAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // 일부 모바일 브라우저 예외 방어
+      }
+    }
+    state.activeUtterance = null;
+    clearPlayingHighlights();
+  }
+
+  function playAudioFile(src, options = {}) {
+    const { triggerEl = null, cardEl = null, label = '', fallbackText = '', rateMultiplier = 1.0 } = options;
+
+    stopAllAudio();
+
+    const audio = new Audio(src);
+    audio.playbackRate = state.rate < 1 ? 0.82 : 1.0;
+
+    if (triggerEl) triggerEl.classList.add('is-playing');
+    if (cardEl) cardEl.classList.add('is-card-playing');
+    if (label) showToast(label);
+
+    const onFinish = () => {
+      if (state.activeAudio === audio) {
+        clearPlayingHighlights();
+        state.activeAudio = null;
+      }
+    };
+
+    audio.addEventListener('ended', onFinish, { once: true });
+    audio.addEventListener(
+      'error',
+      () => {
+        onFinish();
+        if (fallbackText) {
+          speakText(fallbackText, { rateMultiplier, triggerEl, cardEl, label });
+        }
+      },
+      { once: true }
+    );
+
+    state.activeAudio = audio;
+    state.playingResetTimer = setTimeout(onFinish, 4500);
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        onFinish();
+        if (fallbackText) {
+          speakText(fallbackText, { rateMultiplier, triggerEl, cardEl, label });
+        }
+      });
+    }
+  }
+
   function speakText(text, options = {}) {
     const cleanText = (text || '').trim();
     if (!cleanText) return;
@@ -129,12 +196,7 @@
 
     const { rateMultiplier = 1.0, triggerEl = null, cardEl = null, label = '' } = options;
 
-    try {
-      window.speechSynthesis.cancel();
-    } catch {
-      // 일부 모바일 브라우저 예외 방어
-    }
-    clearPlayingHighlights();
+    stopAllAudio();
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = 'en-US';
@@ -256,11 +318,12 @@
       `;
 
       symbolBtn.addEventListener('click', () => {
-        speakText(item.soundPrompt, {
-          rateMultiplier: item.soundRate || 1.0,
+        playAudioFile(`./audio/${item.id}.mp3`, {
           triggerEl: symbolBtn,
           cardEl: card,
-          label: `[${item.symbol}] ${item.korean}`
+          label: `[${item.symbol}] ${item.korean}`,
+          fallbackText: item.soundPrompt,
+          rateMultiplier: item.soundRate || 1.0
         });
       });
 
