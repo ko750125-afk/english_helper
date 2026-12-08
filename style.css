@@ -354,7 +354,7 @@ input {
 
 .ipa-card {
   background: var(--surface);
-  border: 1.5px solid var(--border);
+  border: 2px solid #1e1e1e;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
   display: flex;
@@ -364,14 +364,14 @@ input {
 }
 
 .ipa-card:hover {
-  border-color: var(--border-strong);
+  border-color: #000000;
   box-shadow: var(--shadow-hover);
   transform: translateY(-2px);
 }
 
 .ipa-card.is-card-playing {
-  border-color: var(--playing-ring);
-  box-shadow: 0 0 0 3px rgba(124, 108, 246, 0.2);
+  border-color: #000000;
+  box-shadow: 0 0 0 3px rgba(124, 108, 246, 0.28);
 }
 
 /* 상단: 기호 자체 발음 버튼 */
