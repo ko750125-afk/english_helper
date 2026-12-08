@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pronounce</title>
+  <meta name="theme-color" content="#7C6CF6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Pronounce" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Sans:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- 상단 고정 영역 -->
+  <header class="top-bar">
+    <div class="container">
+      <div class="header-row">
+        <div class="brand">
+          <img src="./icons/icon-192.png" alt="" class="brand-icon" width="30" height="30" />
+          <h1 class="brand-title">Pronounce</h1>
+        </div>
+
+        <div class="speed-toggle" role="group" aria-label="재생 속도">
+          <button type="button" class="speed-btn is-active" data-rate="0.7" aria-pressed="true">천천히</button>
+          <button type="button" class="speed-btn" data-rate="1.0" aria-pressed="false">보통</button>
+        </div>
+      </div>
+
+      <!-- 영단어 철자 입력 & 발음 듣기 -->
+      <form id="wordForm" class="word-speaker-form" autocomplete="off">
+        <div class="word-input-wrap">
+          <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <input
+            type="text"
+            id="wordInput"
+            class="word-input"
+            placeholder="영단어 입력 (예: apple, schedule)"
+            inputmode="latin"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            aria-label="영단어 철자 입력"
+          />
+          <button type="button" id="clearWordBtn" class="clear-btn" aria-label="입력 지우기" hidden>&times;</button>
+        </div>
+        <button type="submit" id="speakWordBtn" class="speak-submit-btn">듣기</button>
+      </form>
+
+      <!-- 최근 찾아본 영단어 칩 -->
+      <div id="recentWordsWrap" class="recent-words" hidden>
+        <div id="recentWordsList" class="recent-list"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content container">
+    <!-- 모음 / 자음 탭 -->
+    <div class="tabs-wrap">
+      <div class="tabs" role="tablist" aria-label="기호 분류">
+        <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-filter="vowel">
+          모음 <span class="tab-count">14</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="consonant">
+          자음 <span class="tab-count">9</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TTS 미지원 경고 배너 -->
+    <div id="ttsWarning" class="tts-warning" hidden role="alert">
+      현재 브라우저는 내장 음성 지원(Web Speech API)을 제공하지 않습니다. Chrome, Safari, Edge 최신 버전에서 이용해 주세요.
+    </div>
+
+    <!-- 발음기호 카드 그리드 -->
+    <section id="ipaGrid" class="ipa-grid" aria-label="미국식 영어 발음기호 목록"></section>
+  </main>
+
+  <!-- 하단 상태 토스트 -->
+  <div id="toast" class="toast" aria-live="polite" hidden></div>
+
+  <script src="./data.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
