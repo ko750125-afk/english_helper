@@ -318,7 +318,7 @@
       `;
 
       symbolBtn.addEventListener('click', () => {
-        playAudioFile(`./audio/${item.id}.mp3?v=6`, {
+        playAudioFile(`./audio/${item.id}.mp3?v=7`, {
           triggerEl: symbolBtn,
           cardEl: card,
           label: `[${item.symbol}] ${item.korean}`,
